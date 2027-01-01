@@ -1,0 +1,30 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Auftrag F-150 · BS14</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#eff4ef;color:#143847;font:18px/1.36 Arial}main{max-width:680px;margin:18px auto;padding:18px}a{color:#145658}header{margin:16px 0;background:#103947;color:white;border-radius:20px;overflow:hidden;display:flex;align-items:center}header div{padding:16px;flex:1}aside{width:42%;height:155px;background:url(pool13.png) 50% 0/300% 300%}h1{font-size:clamp(22px,5vw,32px);line-height:1.12;margin:7px 0}article{padding:18px;background:white;border-radius:18px;border:1px solid #cbdcdd;font-weight:bold}button{font:inherit;font-weight:bold;border:2px solid #175856;border-radius:13px;color:#114848;background:white;padding:13px;margin:4px;cursor:pointer}button:hover,button:focus{background:#ffde84}#next{background:#125453;color:white}progress{width:100%;accent-color:#147469}#hint{padding:10px;background:#ffe5a2;border-radius:10px}#hint:empty{display:none}#choices{display:flex;flex-wrap:wrap;margin:10px 0}#choices button{flex:auto}#done{color:#11655c}button:disabled{opacity:.55}footer{font-size:15px;margin-top:24px}</style>
+<main><a href="index.html#ue15">← Übersicht</a><header><div>BS14　/　F-150<h1 id="title"></h1><span id="count"></span></div><aside role="img" aria-label="Beispiel für geschützte Keramikware"></aside></header><progress max="9" value="0"></progress><p id="guide"></p><article id="card" tabindex="0"></article><div id="choices"></div><div id="hint" role="status"></div><p id="done"></p><button hidden id="next">Weiter →</button><footer>LF 6　·　Versandprüfung　/　20 Keramikbecher</footer></main>
+<script src="jubel.js"></script><script>
+const $=s=>document.querySelector(s), cats=['Menge','Schutz','Kosten','Rücklauf','Abfall'],cases=[
+['Auf dem Zählblatt sind erst 19 von 20 Bechern vermerkt.',0,'Gleichen Sie die tatsächliche Stückzahl mit dem Auftrag ab.'],
+['Der Henkel berührt die Außenwand.',1,'Die Einlage muss den Becher mit Abstand zur Wand halten.'],
+['Vier Minuten bei 18 € pro Stunde ergeben 1,20 €.',2,'Teilen Sie den Stundenlohn durch 60 und multiplizieren Sie mit vier.'],
+['Wer holt die leeren Boxen ab?',3,'Vereinbaren Sie Abholtermin und Verantwortung.'],
+['Sauberes Papierpolster wird getrennt gesammelt.',4,'Sortenreines Sammeln erleichtert das Recycling.']],
+steps=['Freigegebene leere Box mit Einlage vorbereiten','Becher in die vorbereitete Einlage setzen','Sitz des eingesetzten Bechers bei offener Box prüfen','Geprüfte Box schließen und Verschluss sichern'],
+$card=$('#card'),ch=$('#choices'),next=$('#next'),hint=$('#hint')
+let i=0,errors=0,locked=false
+function render(){
+locked=false;next.hidden=true;hint.textContent='';ch.replaceChildren();$('progress').value=i;$('#done').textContent=i>5?steps.slice(0,i-5).map((s,k)=>(k+1)+'. '+s).join(' → '):''
+let sort=i>=5
+$('#title').textContent=i===9?'Prüfung geschafft':sort?'Packfolge bilden':'Hinweise zuordnen'
+$('#count').textContent=i+' / 9 erledigt'
+$('#guide').textContent=sort?'Der Rücklauf ist jetzt bestätigt. Wählen Sie jeweils den nächsten Schritt.':'Ziehen Sie den Hinweis auf die passende Kategorie oder tippen Sie die Kategorie an.'
+if(i===9){$('#guide').textContent='9 von 9 erledigt · '+errors+(errors===1?' Korrektur':' Korrekturen');$card.textContent='Zurück zum ursprünglichen Auftrag auf Papier. Begründen Sie Ihre Wahl und halten Sie fest, welche Zusage noch fehlt.';next.hidden=false;next.textContent='Erneut üben';jubel(true);return}
+$card.textContent=sort?'Schritt '+(i-4)+' von 4':cases[i][0];$card.draggable=!sort;$card.ondragstart=e=>e.dataTransfer.setData('text/plain','F150')
+let opts=sort?steps.slice(i-5):cats.slice()
+for(let j=opts.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[opts[j],opts[k]]=[opts[k],opts[j]]}
+for(let s of opts){let b=document.createElement('button');b.textContent=s;ch.append(b);b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();if(e.dataTransfer.getData('text/plain')==='F150')b.click()}
+b.onclick=()=>{if(locked)return
+if(s!==(sort?steps[i-5]:cats[cases[i][1]])){errors++;hint.textContent=sort?['Was brauchen Sie, bevor Sie den Becher einsetzen?','Die Einlage ist bereit. Was kommt hinein?','Prüfen Sie den Inhalt vor dem Verschließen.'][i-5]:cases[i][2];return}
+locked=true;hint.textContent=sort?'Richtig. '+s+'.':'Richtig. '+cases[i][2];i++;$('progress').value=i;next.hidden=false;next.textContent=i===9?'Auswerten':i===5?'Zur Packfolge →':'Weiter →';next.focus();if(i===5)jubel()}}}
+next.onclick=()=>{if(next.textContent==='Erneut üben')i=errors=0;render();$card.focus()};render()
+</script></html>
+
