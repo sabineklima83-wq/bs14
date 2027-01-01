@@ -1,0 +1,44 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Waagen · LF 3 · BS 14</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#143447;font:17px/1.36 Arial}main{max-width:820px;margin:auto;padding:16px}nav,section,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}a{color:#095951;font-weight:bold}header{background:#113449;color:white;border-radius:20px;margin:17px 0;padding:16px 21px}small{font-weight:bold;letter-spacing:1px;color:#ffce76}h1{font-size:clamp(23px,5vw,36px);margin:7px 0}progress{width:100%;height:13px;accent-color:#ffc153}button{font:inherit;font-weight:bold;color:#134b48;background:white;border:2px solid #166158;border-radius:13px;padding:12px;cursor:pointer}button:disabled{opacity:.62;cursor:auto}button:hover:enabled,button:focus-visible{background:#ffe5a7}#ans{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}#ans button{flex:1 1 152px}#ans .unit{flex:1 1 43%;padding:8px}#ans .stop{flex:1 1 100%}#ans button.correct{background:#d1f6de;opacity:1}#info{background:#ffdf9c;padding:12px;border-radius:12px}#info:empty,[hidden]{display:none!important}#info.pass{background:#d4ede1}#more{width:100%;background:#125550;color:white;margin-top:8px}#more:hover{background:#123548}#prompt{font-size:19px;font-weight:bold;margin:10px 0}.photo{background-image:url(waagen.png);background-size:306% 306%;width:100%;aspect-ratio:1.5}.frame{max-width:415px;overflow:hidden;border-radius:15px;margin:auto}.unit .photo{border-radius:8px;margin-bottom:6px}.label{background:#edf1ee;color:#153343;display:grid;grid-template-columns:1fr 1.4fr;text-align:left;gap:2px;font:16px/1.35 Arial;padding:7px;border-radius:8px;margin-top:6px}.label b{text-align:right}input{width:100%;accent-color:#14685d}label{flex:1}section{margin:12px 0}footer{margin-top:16px;font-size:14px}details{margin-top:10px}summary{cursor:pointer}#guide{margin:6px 0}#log{padding:0 0 0 20px}li{margin:8px 0}
+@media(prefers-reduced-motion:no-preference){.photo{transition:transform .35s ease}#info.pass{animation:hop .32s ease}@keyframes hop{50%{transform:translateY(-5px)}}}
+@media(max-width:500px){body{font-size:16px}main{padding:10px}header{margin:10px 0}.label{font-size:14px;padding:4px}#ans .unit{font-size:14px;padding:5px}#prompt{font-size:17px}#ans button{padding:9px}#ans{gap:6px}.frame{max-width:325px}}
+</style>
+<main><nav><a href="index.html#lf3">← LF 3 · Übersicht</a><a id="link"></a></nav>
+<header><small>BS 14　/　LF 3　/　02</small><h1></h1><div id="count"></div><progress value="0" max="8"></progress></header>
+<p id="guide"></p><div id="prompt" tabindex="-1"></div><div class="frame"></div>
+<section><label>Vergrößerung · <output></output><input type="range" min="1" max="3" value="2.4" step=".1"></label><button id="full">Ganzes Bild</button></section>
+<div id="ans"></div><div role="status" id="info"></div><button id="more" hidden>Weiter →</button><ol id="log"></ol><footer>Modellwerte · KI-Bilder · Nur zur Geräteauswahl im Unterricht</footer></main>
+<script src="jubel.js"></script><script>
+const $=s=>document.querySelector(s), names=['Standwaage','Tischwaage','Plattformwaage','Hubtischwaage','Wiegehubwagen','Palettenwaage','Kranwaage','Zählwaage'],
+spec=[['1 kg','150 kg','50 g'],['20 g','6 kg','1 g'],['10 kg','1.500 kg','500 g'],['2 kg','300 kg','100 g'],['20 kg','2.000 kg','1 kg'],['10 kg','1.500 kg','500 g'],['10 kg','1.000 kg','500 g'],['2 g','3 kg','0,1 g']],
+tips=['Die Anzeige sitzt auf einer Säule direkt an der kleinen Bodenplatte.','Die kompakte Waage mit integrierter Anzeige steht auf der Arbeitsplatte.','Eine große, geschlossene Bodenplatte nimmt die Palette auf.','Ein Scherenmechanismus ändert die Arbeitshöhe.','Die Deichsel und zwei lange Gabeln verraten das Transportgerät.','Der U-förmige Rahmen hat eine offene Mitte.','Oben sitzt eine Öse, unten ein Haken. Nur im vorgesehenen Hebesystem einsetzen.','Mehrere Anzeigefelder zeigen zum Beispiel Masse, Referenzgewicht und Stückzahl.'],
+jobs=[
+['Ein Briefkarton wiegt 380 g. Am Packtisch sind Anzeigeschritte von höchstens 1 g gefordert.',0,1,1,'380 g liegen unter 1 kg. Die Tischwaage zeigt in Schritten von 1 g an.'],
+['Eine 820 kg schwere Palette benötigt eine geschlossene, fest am Boden installierte Wiegefläche.',2,5,0,'Beide Messbereiche reichen aus. Nur die Plattformwaage bietet hier die geschlossene Fläche.'],
+['Eine 560-kg-Last soll im bereits dafür freigegebenen Kransystem hängend gewogen werden. Nur Bildauswahl!',4,6,1,'Die Kranwaage ist für die hängende Last vorgesehen. Gewicht und Systemfreigabe sind zu beachten.'],
+['Eine Kleinteileprobe wiegt 8 g. Die Anzeige soll Schritte von höchstens 0,1 g haben.',7,1,0,'Die Zählwaage beginnt bei 2 g. Die Tischwaage beginnt erst bei 20 g und zeigt in 1-g-Schritten an.'],
+['Eine beladene Box wiegt 345 kg. Welche der beiden Waagen darf laut Max belastet werden?',0,3,2,'Beide Höchstlasten sind zu niedrig. Fordern Sie ein geeignetes Gerät an.'],
+['Ein 280-kg-Behälter soll beim Wiegen auf die passende Arbeitshöhe gebracht werden. Gesucht ist ein fahrbarer Scherentisch.',3,4,0,'Die Hubtischwaage passt zur Masse und zur gewünschten Arbeitshöhe. Ein Wiegehubwagen ist hier kein Scherentisch.']]
+let mode,seq,i,locked,errors,rec,first
+let mix=a=>{a=[...a];for(let j=a.length-1;j;j--){let k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
+let photo=n=>'<div class="photo" role="img" aria-label="Gerätebild '+(n+1)+'" style="background-position:'+n%3*50+'% '+Math.floor(n/3)*50+'%"></div>'
+let unit=n=>photo(n)+names[n]+'<div class="label">Min<b>'+spec[n][0]+'</b>Max<b>'+spec[n][1]+'</b>Teilung d<b>'+spec[n][2]+'</b></div>'
+let range=$('input'),more=$('#more'),inf=$('#info'),ans=$('#ans'),promptBox=$('#prompt')
+function zoom(){let pic=$('.frame .photo');if(pic)pic.style.transform='scale('+range.value+')';$('output').textContent=range.value.replace('.',',')+'×'}
+range.oninput=zoom;$('#full').onclick=()=>{range.value=1;zoom()}
+function init(){window.endParty?.();mode=location.hash==='#auftrag';seq=mode?[0,1,2,3,4,5]:mix([0,1,2,3,4,5,6,7]);i=errors=0;rec=[];$('#log').replaceChildren();$('h1').textContent=mode?'Passt die Last?':'Welches Gerät ist das?';$('#link').href=mode?'#zoom':'#auftrag';$('#link').textContent=mode?'01 · Zoomrätsel':'02 · Aufträge';$('progress').max=seq.length;draw()}
+function count(){let a=rec.length;$('#count').textContent=a+' von '+seq.length+' gelöst';$('progress').value=a}
+function draw(){locked=false;first=true;count();inf.textContent='';inf.className='';ans.replaceChildren();more.hidden=true;$('.frame').hidden=$('section').hidden=mode||i===seq.length
+if(i===seq.length){$('#guide').textContent='Auswertung · '+(seq.length-errors)+' auf Anhieb richtig';promptBox.textContent=mode?'Aufträge abgeschlossen':'Alle Waagen erkannt';$('#log').innerHTML=rec.map(s=>'<li>'+s+'</li>').join('');more.textContent='Noch einmal üben';more.hidden=false;jubel(true);return}
+let n=seq[i],q=jobs[n]
+$('#guide').textContent=mode?'Prüfen Sie Min (Mindestlast), Max (Höchstlast), d (Anzeigeschritt) und den Einsatzort. Tippen Sie auf Ihre Wahl.':'Ziehen Sie den Regler nach links, um mehr vom Gerät zu sehen. Wählen Sie die passende Bezeichnung.'
+promptBox.textContent=mode?q[0]:'Welches Gerät sehen Sie im Ausschnitt?'
+if(!mode){$('.frame').innerHTML=photo(n);range.value=2.4;zoom()}
+let opts=mode?[0,1,2]:mix([n,...mix(names.map((s,k)=>k).filter(k=>k!==n)).slice(0,2)])
+for(let v of opts){let b=document.createElement('button');b.className=mode?(v===2?'stop':'unit'):'';b.innerHTML=mode?(v===2?'Keine der beiden Waagen passt':unit(q[v+1])):names[v];ans.append(b)
+b.onclick=()=>{if(locked)return;if(v!==(mode?q[3]:n)){if(first)errors++;first=false;b.disabled=true;inf.textContent=mode?['Vergleichen Sie 380 g mit beiden Mindestlasten.','Prüfen Sie die Form der Wiegefläche.','Wie wird die Last aufgenommen?','Achten Sie auf Min und d.','Schauen Sie auf beide Max-Werte.','Suchen Sie die Schere unter der Platte.'][n]:'Hinweis · '+tips[n];if(!mode){range.value=1;zoom()}return}
+locked=true;b.classList.add('correct');ans.querySelectorAll('button').forEach(x=>x.disabled=true);if(!mode){range.value=1;zoom()}inf.className='pass';let text=mode?q[4]:tips[n];inf.textContent='Richtig! '+text;rec.push('<b>'+(mode?(v===2?'Keine der beiden':names[q[v+1]]):names[n])+'</b> · '+text);count();more.hidden=false;more.textContent=i===seq.length-1?'Auswerten':'Weiter →';more.focus();if(i===2)jubel()}}}
+more.onclick=()=>{if(i===seq.length)init();else{i++;draw()}promptBox.focus();window.scrollTo(0,0)};window.onhashchange=init;init()
+</script></html>
+
