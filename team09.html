@@ -1,0 +1,38 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Posteingang · LF 3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f5;color:#10354a;font:17px/1.45 system-ui}main{max-width:950px;margin:auto;padding:14px}a{color:#00665f;font-weight:700}header{background:#12354c;border-radius:18px;padding:14px 20px;color:white;margin:14px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}h1,h2,p{margin:4px 0 10px}h1{font-size:clamp(22px,4vw,32px)}h2{font-size:20px}small{color:#ffdc81;font-weight:800;letter-spacing:1px}article{display:grid;grid-template-columns:1fr 1.05fr;gap:18px;background:white;border-radius:18px;padding:16px}button{font:inherit;padding:12px;border-radius:10px;border:2px solid #00665f;font-weight:650;background:white;color:#005d56;cursor:pointer;text-align:left}button:focus-visible,button:hover,.over{outline:3px solid #efb737;background:#fff5d8}#msg:not(:empty){border-left:6px solid #e6a51a;padding:10px;background:#fff2c9;margin:10px 0}#answers{display:grid;gap:7px}#next,.ok{background:#00665f;color:white}img{display:block;width:100%;border-radius:12px}#count{white-space:nowrap;color:#ffdc81}summary{cursor:pointer;margin:8px 0}footer{margin-top:12px;font-size:14px}#log p{border-left:4px solid teal;padding:6px 10px;background:#edf5f5}nav{padding-right:44px}#mail{background:#fff4d1;border-top:5px solid #f1bb3f;padding:14px;border-radius:10px;margin-top:10px;cursor:grab}#mail b{display:block;margin-bottom:6px}#mail[draggable=false]{cursor:auto}button small{display:block;color:inherit;font-weight:400;letter-spacing:0;font-size:14px}details{margin-top:14px} @media(max-width:720px){article{grid-template-columns:1fr;padding:10px;gap:8px}main{padding:9px}body{font-size:16px}button{padding:8px}header{margin:8px 0;padding:10px}h1{margin-bottom:0}img{width:32%;float:right;margin-left:10px}#mail{margin-top:0;padding:9px}h2{font-size:18px}#log{font-size:15px}}
+</style><body><main><nav><a href="./#start">Lagerlogistik</a> / <a href="./#lf3">Lernfeld 3</a> / UE 09</nav>
+<header><div><small>VERSAND · 60 VOLLZEITKRÄFTE</small><h1>Posteingang am Packplatz</h1></div><b id="count"></b></header>
+<article><section><img src="griff09.png" alt="Eine Person beugt sich weit über den Packtisch, um den Scanner zu erreichen."><div id="mail"></div></section>
+<section><h2 id="question"></h2><p id="task"></p><div id="answers"></div><div id="msg" role="status"></div><button hidden id="next">Weiter →</button></section></article>
+<details><summary>Hilfe · Wer hat welche Aufgabe?</summary>Der Arbeitgeber organisiert den Schutz. Die Fachkraft für Arbeitssicherheit berät zur Technik, der Betriebsarzt zur Gesundheit. Sicherheitsbeauftragte unterstützen im Team. Der Betriebsrat vertritt die Belegschaft. Beschäftigte schildern ihre Arbeit. Der Arbeitsschutzausschuss (ASA) berät gemeinsame Anliegen.</details>
+<div id="log"></div><footer>BS 14 Nürnberg · Fiktiver Betrieb mit Betriebsrat · KI-Beispielbild · Keine Nachrichten werden versendet.</footer></main>
+<script src="jubel.js"></script><script>
+const el=id=>document.getElementById(id),mail=el('mail')
+const roles=['Arbeitgeber','Fachkraft für Arbeitssicherheit','Betriebsarzt oder Betriebsärztin','Sicherheitsbeauftragte im Team','Betriebsrat','Beschäftigte am Packplatz','Arbeitsschutzausschuss (ASA)']
+const tip=['organisiert den Schutz und stellt Mittel bereit','berät zur sicheren Gestaltung der Arbeitsmittel','berät vertraulich zu gesundheitlichen Beschwerden','weisen im Alltag kollegial auf Gefahren hin','vertritt die Interessen der Belegschaft','kennen die täglichen Handgriffe aus eigener Erfahrung','berät als gemeinsames Gremium über Arbeitsschutz']
+const jobs=[
+['Technik','Bei fast jedem Karton muss ich mich nach dem Scanner strecken. Wer kann die Greifwege fachlich beurteilen und eine passende Halterung empfehlen?',1,[0,3]],
+['Vertrauliches Gespräch','Meine Schulter schmerzt nach der Schicht. Mit wem kann ich die gesundheitliche Belastung arbeitsmedizinisch besprechen?',2,[1,4]],
+['Bestellung','Eine Halterung ist empfohlen. Die Beteiligung des Betriebsrats ist geklärt. Wer entscheidet in unserem Betrieb über das Budget und veranlasst den Kauf?',0,[1,6]],
+['Im Team','Wer soll als eigens bestellte Ansprechperson aus dem Kollegenkreis darauf hinweisen, dass der Scanner wieder zu weit hinten liegt?',3,[4,2]],
+['Interessenvertretung','Das Team möchte, dass seine gewählte Vertretung die Vorschläge bei der Leitung einbringt. Wer übernimmt das?',4,[3,6]],
+['Praxistest','Wer kann nach einer Probeschicht aus eigener Erfahrung sagen, ob der Scanner jetzt bei jedem Handgriff erreichbar ist?',5,[0,2]],
+['Gemeinsame Beratung','Drei Beschäftigte melden ähnliche Probleme. Welches Gremium soll die Erfahrungen von Leitung, Interessenvertretung und Fachleuten gemeinsam beraten?',6,[0,4]]]
+let i,deck,locked
+function mix(a){for(let j=a.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function show(){locked=false;el('next').hidden=true;el('msg').textContent='';el('answers').replaceChildren();window.scrollTo(0,0)
+const last=i===7,[topic,text,right,others]=last?['Terminprüfung','Im Betrieb arbeiten 60 Vollzeitkräfte. Für den ASA sind bisher nur der 10. März und der 10. September vorgesehen. Welcher Plan erfüllt den Mindestturnus nach § 11 ASiG?',1,[0,2]]:deck[i]
+el('count').textContent=(i+1)+' / 8';mail.draggable=!last;mail.innerHTML='<b>'+topic+'</b>'+text
+el('question').textContent=last?'Prüfen Sie den Sitzungskalender.':'An wen geht die Meldung?'
+el('task').textContent=last?'Die Termine gelten für jedes Kalenderjahr.':'Ziehen Sie die gelbe Karte auf die passende Stelle oder tippen Sie die Antwort an.'
+const options=last?['März und September','März, Juni, September und Dezember','September, Oktober, November und Dezember']:roles
+for(const k of mix([right,...others])){let b=document.createElement('button');b.textContent=options[k]
+b.ondragover=e=>{e.preventDefault();b.classList.add('over')};b.ondragleave=()=>b.classList.remove('over');b.ondrop=e=>{e.preventDefault();b.classList.remove('over');if(e.dataTransfer.getData('text/plain')==='BS14-09')b.click()}
+b.onclick=()=>{if(locked)return;if(k!==right){el('msg').textContent=last?'Prüfen Sie jedes Quartal einzeln. In welchen Quartalen findet keine Sitzung statt?':roles[k]+' – '+tip[k]+'. Lesen Sie noch einmal, welche Aufgabe gefragt ist.';return}
+locked=true;mail.draggable=false;b.classList.add('ok');el('answers').querySelectorAll('button').forEach(x=>x.disabled=true)
+let why=last?'Der ASA tagt mindestens einmal pro Quartal. Vier Termine nur im Herbst reichen nicht.':roles[k]+' – '+tip[k]+'.'
+el('msg').textContent='✓ '+why;el('log').insertAdjacentHTML('beforeend','<p><b>'+topic+'</b> · '+why+'</p>');el('next').hidden=false;el('next').textContent=last?'Neue Reihenfolge':'Weiter →';if(last)el('question').textContent='✓ Alle acht Aufgaben gelöst';jubel(last)};el('answers').append(b)}}
+mail.ondragstart=e=>e.dataTransfer.setData('text/plain','BS14-09')
+function reset(){i=0;deck=mix([...jobs]);el('log').replaceChildren();show()}el('next').onclick=()=>{if(++i===8)reset();else show()};reset()
+</script></body></html>
