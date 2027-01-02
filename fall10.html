@@ -1,0 +1,40 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unfallmeldung · LF 3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f5;color:#10354a;font:17px/1.45 system-ui}main{max-width:950px;margin:auto;padding:14px}a{color:#00665f;font-weight:700}header{background:#12354c;border-radius:18px;padding:14px 20px;color:white;margin:14px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}h1,h2,p{margin:4px 0 10px}h1{font-size:clamp(22px,4vw,32px)}h2{font-size:20px}small{color:#ffdc81;font-weight:800;letter-spacing:1px}article{display:grid;grid-template-columns:1fr 1.05fr;gap:18px;background:white;border-radius:18px;padding:16px}button{font:inherit;padding:12px;border-radius:10px;border:2px solid #00665f;font-weight:650;background:white;color:#005d56;cursor:pointer;text-align:left}button:focus-visible,button:hover{outline:3px solid #efb737;background:#fff5d8}#msg:not(:empty){border-left:6px solid #e6a51a;padding:10px;background:#fff2c9;margin:10px 0}#answers{display:grid;gap:7px}#next,.ok{background:#00665f;color:white}img{display:block;width:100%;border-radius:12px}#count{white-space:nowrap;color:#ffdc81}summary{cursor:pointer;margin:8px 0}footer{margin-top:12px;font-size:14px}#log p{border-left:4px solid teal;padding:6px 10px;background:#edf5f5}nav{padding-right:44px}#mail{background:#fff4d1;border-top:5px solid #f1bb3f;padding:14px;border-radius:10px;margin-top:10px}#mail b{display:block;margin-bottom:6px}button small{display:block;color:inherit;font-weight:400;letter-spacing:0;font-size:14px}details{margin-top:14px} @media(max-width:720px){article{grid-template-columns:1fr;padding:10px;gap:8px}main{padding:9px}body{font-size:16px}button{padding:8px}header{margin:8px 0;padding:10px}h1{margin-bottom:0}img{width:32%;float:right;margin-left:10px}#mail{margin-top:0;padding:9px}h2{font-size:18px}#log{font-size:15px}}
+</style><body><main><nav><a href="./#start">Lagerlogistik</a> / <a href="./#lf3">Lernfeld 3</a> / UE 10</nav>
+<header><div><small>UNFALLAKTE 10 · VERSAND</small><h1>Stimmt die Sprachnachricht?</h1></div><b id="count"></b></header>
+<article><section><img src="band10.png" alt="Ein loses Band liegt im Gang. Ein Kollege leistet Hilfe."><button style="margin-top:8px" id="more">▶ Nachricht anhören</button><div id="mail"></div></section>
+<section><h2 id="question"></h2><p id="task"></p><div id="answers"></div><div id="msg" role="status"></div><button hidden id="next">Weiter →</button></section></article>
+
+<div id="log"></div><footer>BS 14 Nürnberg · KI-Beispielbild · Modellfall nach § 193 SGB VII · Keine echten Unfalldaten</footer></main>
+<script src="jubel.js"></script><script>
+const el=id=>document.getElementById(id),mail=el('mail')
+const data=[
+['Im Versand ist ein Kollege über ein Band gestolpert.',null,'Das ist der Unfallhergang.'],
+['Wir haben sofort die Schichtleitung informiert.',null,'Die interne Meldung soll sofort erfolgen.'],
+['Die Gewerbeaufsicht zahlt seine Reha.',['Die Berufsgenossenschaft übernimmt die Reha.','Der Betriebsrat bezahlt die Reha.','Die Gewerbeaufsicht zahlt nur die halbe Reha.'],'Rehabilitation nach einem versicherten Arbeitsunfall gehört zu den Leistungen der BG.'],
+['Den Beitrag zur Berufsgenossenschaft teilen wir uns mit dem Arbeitgeber.',['Der Arbeitgeber trägt den Beitrag allein.','Beschäftigte zahlen den Beitrag allein.','Der Staat trägt grundsätzlich die Hälfte.'],'Im gewerblichen Lagerbetrieb trägt der Arbeitgeber die Beiträge zur gesetzlichen Unfallversicherung.'],
+['Der Kollege fällt fünf Kalendertage aus.',null,'Das steht im Fall fest. Mehr als drei Tage lösen die Anzeigepflicht aus.'],
+['Für die Unfallanzeige haben wir ab Kenntnis eine Woche Zeit.',['Der Unternehmer zeigt den Unfall der BG binnen drei Tagen ab Kenntnis an.','Wir warten bis zur Rückkehr des Kollegen.','Ein Eintrag im Betrieb reicht aus.'],'Die Frist beträgt grundsätzlich drei Tage. Intern wird sofort gemeldet.']]
+let done,stage,locked
+const speech=window.speechSynthesis
+el('more').onclick=()=>{if(!speech){el('more').textContent='Bitte lesen Sie die Nachricht.';return}
+if(speech.speaking){speech.cancel();el('more').textContent='▶ Nachricht anhören';return}
+let u=new SpeechSynthesisUtterance(data.map(x=>x[0]).join(' '));u.lang='de-DE';u.rate=.92;u.onend=u.onerror=()=>el('more').textContent='▶ Nachricht anhören';speech.speak(u);el('more').textContent='■ Stopp'}
+function btn(label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;el('answers').append(b);return b}
+function screen(title,hint){el('question').textContent=title;el('task').textContent=hint;el('msg').textContent='';el('answers').replaceChildren();el('next').hidden=true;el('count').textContent=(done.size+stage+1)+' / 5'}
+function find(){screen('Welche Aussage ist falsch?','Klicken Sie auf einen falschen Satz. Wählen Sie danach die Korrektur.');mail.innerHTML='<b>Sprachnachricht · Schichtleitung</b>Sie haben '+done.size+' von 3 Fehlern berichtigt.'
+data.forEach(([s,a,h],i)=>{if(!done.has(i))btn(s,()=>{if(a)quiz(s,a,h,i);else el('msg').textContent='Dieser Satz stimmt. '+h})})}
+function quiz(s,a,h,i){screen(i<6?'Wie lautet die Korrektur?':'Prüfen Sie den Kalender.','Wählen Sie die passende Antwort.');mail.textContent=s;locked=false
+let opts=[...a].sort(()=>Math.random()-.5)
+opts.forEach(o=>{let b=btn(o,()=>{if(locked)return;if(o!==a[0]){el('msg').textContent='Versuchen Sie es erneut. '+h;return}
+locked=true;b.classList.add('ok');el('answers').querySelectorAll('button').forEach(x=>x.disabled=true);el('msg').textContent='✓ '+h;el('log').insertAdjacentHTML('beforeend','<p><b>'+o+'</b><br>'+h+'</p>');if(i<6)done.add(i);else stage++;let end=stage===2;el('next').hidden=false;el('next').textContent=end?'Neuer Durchgang':'Weiter →';if(end)el('question').textContent='✓ Alle fünf Prüfungen geschafft';jubel(end)})})}
+function start(){done=new Set();stage=0;el('log').replaceChildren();el('more').hidden=false;find()}
+el('next').onclick=()=>{window.scrollTo(0,0);if(done.size<3)return find();speech?.cancel();el('more').hidden=true
+if(!stage)quiz('Unfall am Montag. Der Kollege ist von Dienstag bis einschließlich Samstag arbeitsunfähig. Wie viele Tage zählen?',['5 Kalendertage','4 Arbeitstage','6 Kalendertage'],'Der Unfalltag zählt nicht mit. Der Samstag zählt mit.',6)
+else if(stage===1)quiz('Am Montag erfährt der Unternehmer vom Unfall und den fünf Ausfalltagen. Es gibt keine Feiertage. Wann endet die reguläre Anzeigefrist?',['Donnerstag','Mittwoch','Samstag'],'Zählen Sie ab dem Tag nach der Kenntnis drei Kalendertage.',7)
+else start()};start()
+screen('Erst hören, dann prüfen','Hören Sie die Nachricht zweimal an. Was ist passiert? Wer weiß schon Bescheid?')
+el('count').textContent='Start';mail.textContent='Schichtleitung · Montag, 8. März · Die Nachricht enthält drei Fehler.'
+btn('Mitschrift öffnen und Fehler suchen',()=>{speech?.cancel();find()})
+</script></body></html>
