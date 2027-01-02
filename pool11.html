@@ -1,0 +1,31 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mehrweg · LF 3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f5;color:#10354a;font:17px/1.45 system-ui}main{max-width:950px;margin:auto;padding:14px}a{color:#00665f;font-weight:700}header{background:#12354c;border-radius:18px;padding:14px 20px;color:white;margin:14px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}h1,h2,p{margin:4px 0 10px}h1{font-size:clamp(22px,4vw,32px)}h2{font-size:20px}small{color:#ffdc81;font-weight:800;letter-spacing:1px}article{display:grid;grid-template-columns:1fr 1.05fr;gap:18px;background:white;border-radius:18px;padding:16px}button{font:inherit;padding:12px;border-radius:10px;border:2px solid #00665f;font-weight:650;background:white;color:#005d56;cursor:pointer;text-align:left}button:focus-visible,button:hover{outline:3px solid #efb737;background:#fff5d8}#msg:not(:empty){border-left:6px solid #e6a51a;padding:10px;background:#fff2c9;margin:10px 0}#answers{display:grid;gap:7px}#next,.ok{background:#00665f;color:white}img{display:block;width:100%;border-radius:12px}#count{white-space:nowrap;color:#ffdc81}summary{cursor:pointer;margin:8px 0}footer{margin-top:12px;font-size:14px}#log p{border-left:4px solid teal;padding:6px 10px;background:#edf5f5}nav{padding-right:44px}#mail{background:#fff4d1;border-top:5px solid #f1bb3f;padding:14px;border-radius:10px;margin-top:10px}#mail b{display:block;margin-bottom:6px}button small{display:block;color:inherit;font-weight:400;letter-spacing:0;font-size:14px}details{margin-top:14px} @media(max-width:720px){article{grid-template-columns:1fr;padding:10px;gap:8px}main{padding:9px}body{font-size:16px}button{padding:8px}header{margin:8px 0;padding:10px}h1{margin-bottom:0}img{width:32%;float:right;margin-left:10px}#mail{margin-top:0;padding:9px}h2{font-size:18px}#log{font-size:15px}}
+#route{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}#route span{border-radius:8px;padding:7px;background:#d6efeb;font-weight:bold}#route .gap{background:#ffdf92;border:2px dashed #835700}#route .new{color:white;background:#00665f}@media(prefers-reduced-motion:no-preference){.new{animation:land .4s}@keyframes land{from{transform:translateY(-12px);opacity:.2}}}#answers button:before{content:'→  '}</style><body><main><nav><a href="./#start">Lagerlogistik</a> / <a href="./#lf3">Lernfeld 3</a> / UE 11</nav>
+<header><div><small>WARENEINGANG · ROUTENPLAN</small><h1>Zwei Wege ab Tor 4</h1></div><b id="count"></b></header>
+<article><section><img src="pool11.png" alt="Intakte Poolbox und eingerissener Karton"><div id="mail"></div></section>
+<section><h2 id="question"></h2><p id="task"></p><div id="route"></div><div id="answers"></div><div id="msg" role="status"></div><button hidden id="next">Weiter →</button></section></article>
+
+<div id="log"></div><footer>BS 14 Nürnberg · KLI · Fiktiver Liefervertrag · KI-Beispielbild</footer></main>
+<script src="jubel.js"></script><script>
+const el=id=>document.getElementById(id)
+const jobs=[
+['Hinweg','Der Hersteller füllt die Box. Der Großhandel liefert sie an die Werkstatt.','Hersteller|?|Werkstatt','Großhandel|Papierfabrik|Pooldienst','Der Großhandel vermittelt die Ware zwischen Hersteller und Kunde.'],
+['Rückgabe','Die Werkstatt hat die Box geleert. Laut Vertrag steht sie bis zur Abholung an Tor 4 im Leergutregal.','Werkstatt|?|Pooldienst','Leergutregal|Altpapier|Restabfall','Die Box ist intakt und bleibt im Umlauf.'],
+['Neue Runde','Die Box gehört dem Pooldienst. Er prüft und reinigt sie. Der Hersteller möchte neue Teile darin verschicken.','Pooldienst|?|Großhandel','Hersteller|Kunststoffrecycling|Papierfabrik','Der Hersteller befüllt dieselbe Box erneut. Das vermeidet Abfall.'],
+['Karton','Die Werkstatt sortiert den zerrissenen Karton aus. Er ist sauber und trocken. Papier wird getrennt gesammelt.','Werkstatt|?|Papierfabrik','Altpapiersammlung|Leergutregal|Restabfall','Der ausgesonderte Karton ist Abfall zur Verwertung.'],
+['Neue Fasern nutzen','Eine externe Papierfabrik löst die Fasern aus dem alten Karton. Daraus entsteht neue Wellpappe.','Altpapier|?|Neue Wellpappe','Recycling|Wiederverwendung der Box|Beseitigung','Ein anderer Betrieb gewinnt Material zurück. Das ist externe Verwertung.'],
+['Schadensfall','Eine zweite Box hat einen Riss. Laut Vertrag prüft der Pooldienst Schäden. Defekte Boxen müssen separat bereitstehen.','Riss entdeckt|?|Pooldienst prüft','Kennzeichnen und getrennt abstellen|Sofort entsorgen|Direkt neu befüllen','Der Pooldienst klärt, ob die Box repariert werden kann.'],
+['Rückgabeschein','Eine intakte Box wartet an Tor 4. Laut Vereinbarung holt der Pooldienst Nord sie ab. Wer ist der Empfänger?','Werkstatt|?','Pooldienst Nord|Großhandel|Papierfabrik','Der Vertrag legt den Rückgabeweg fest. Leer bedeutet nicht automatisch Abfall.']]
+let i=0
+function show(){let [title,info,path,choices,why]=jobs[i],opts=choices.split('|'),right=opts[0],locked=false
+el('count').textContent=(i+1)+' / 7';el('mail').textContent=info;el('question').textContent=title;el('task').textContent='Klicken oder tippen Sie auf den passenden Eintrag für das Fragezeichen.'
+el('route').innerHTML=path.split('|').map(v=>'<span class="'+(v==='?'?'gap':'')+'">'+v+'</span>').join(' → ')
+el('msg').textContent='';el('next').hidden=true;el('answers').replaceChildren()
+for(let x of opts.sort(()=>Math.random()-.5)){let b=document.createElement('button');b.textContent=x;el('answers').append(b)
+b.onclick=()=>{if(locked)return;if(x!==right){el('msg').textContent='Prüfen Sie den Hinweis noch einmal. '+why;return}
+locked=true;let gap=document.querySelector('#route .gap');gap.textContent=x;gap.className='new';b.classList.add('ok');el('answers').querySelectorAll('button').forEach(y=>y.disabled=true)
+el('log').insertAdjacentHTML('beforeend','<p><b>'+title+'</b> · '+path.replace('?',x).replaceAll('|',' → ')+'</p>')
+let end=i===6;el('msg').textContent='✓ '+why;el('next').hidden=false;el('next').textContent=end?'Noch einmal':'Weiter →';if(end)el('question').textContent='✓ Alle sieben Schritte geschafft';jubel(end)}}}
+el('next').onclick=()=>{i=(i+1)%7;if(!i)el('log').replaceChildren();show();window.scrollTo(0,0)};show()
+</script></body></html>
