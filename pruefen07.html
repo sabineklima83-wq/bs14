@@ -29,7 +29,7 @@ function button(t,f){let b=document.createElement('button');b.innerHTML=t;b.oncl
 function draw(){let [k,p,typ,date,facts,right,why,yes,no]=deck[i]
 el('counter').textContent='POSITION '+(i+1)+' / 6';el('product').textContent=p;el('image').style.backgroundPosition=k%2*100+'% '+Math.floor(k/2)*100+'%';el('image').setAttribute('aria-label',p);el('label').innerHTML=typ+'<strong>'+date+'</strong>';el('evidence').textContent=facts
 el('question').textContent='Wie entscheiden Sie?';el('task').textContent='Für diesen Betrieb gelten drei Möglichkeiten. Bei „Prüfen“ und „Sperren“ bleibt die Ware im Lager.';el('answers').replaceChildren();el('feedback').textContent='';el('next').hidden=true
-labels.forEach((s,j)=>button(s+'<small>'+['Alle Vorgaben erfüllt','Ausgabe stoppen, Sachverhalt klären','Datumsart verbietet weitere Abgabe'][j]+'</small>',()=>{
+labels.forEach((s,j)=>button(s+' <small>'+['Alle Vorgaben erfüllt','Ausgabe stoppen, Sachverhalt klären','Datumsart verbietet weitere Abgabe'][j]+'</small>',()=>{
 if(j!==right){el('feedback').textContent=j===0?'Stopp! Eine Freigabe würde ungeklärte oder unzulässige Ware in den Versand bringen. Prüfen Sie Datum und Befund.':j===1?'Eine zusätzliche Prüfung ist hier nicht die passende Entscheidung. Ist eine Abgabe verboten oder sind alle Vorgaben erfüllt?':'Eine endgültige Datumssperre braucht einen eindeutigen Grund. Beachten Sie den Wortlaut und den Prüftag.';return}
 el('question').textContent='✓ '+s+' · Was folgt daraus?';el('task').textContent=why;el('feedback').textContent='';el('answers').replaceChildren()
 for(const x of mix([yes,no]))button(x,()=>{if(x!==yes){el('feedback').textContent='Diese Handlung passt nicht zu Ihrem Prüfentscheid. Lesen Sie den Befund noch einmal.';return}
@@ -37,3 +37,4 @@ el('answers').replaceChildren();log.push([p,s,yes]);el('feedback').textContent='
 function reset(){deck=mix([...jobs]);i=0;log=[];el('result').replaceChildren();document.querySelector('article').hidden=false;document.querySelector('article').style.display='grid';draw()}
 el('next').onclick=()=>{if(++i<6)return draw();document.querySelector('article').style.display='none';el('counter').textContent='KONTROLLPROTOKOLL · 6 VON 6';el('result').innerHTML='<h2>Ihre geprüften Positionen</h2>'+log.map(([p,s,t])=>'<div><b>'+p+' · '+s+'</b><br>'+t+'</div>').join('')+'<button id="again">Neue Reihenfolge</button>';el('again').onclick=reset;window.scrollTo(0,0)};reset()
 </script></body></html>
+
